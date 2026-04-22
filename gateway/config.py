@@ -663,6 +663,9 @@ def load_gateway_config() -> GatewayConfig:
                     ):
                         if yaml_key in allow_mentions_cfg and not os.getenv(env_key):
                             os.environ[env_key] = str(allow_mentions_cfg[yaml_key]).lower()
+                # reply_to_mode: off/first/all — controls reply threading in DMs/channels
+                if "reply_to_mode" in discord_cfg and not os.getenv("DISCORD_REPLY_TO_MODE"):
+                    os.environ["DISCORD_REPLY_TO_MODE"] = str(discord_cfg["reply_to_mode"]).lower()
 
             # Telegram settings → env vars (env vars take precedence)
             telegram_cfg = yaml_cfg.get("telegram", {})
@@ -685,6 +688,9 @@ def load_gateway_config() -> GatewayConfig:
                     os.environ["TELEGRAM_REACTIONS"] = str(telegram_cfg["reactions"]).lower()
                 if "proxy_url" in telegram_cfg and not os.getenv("TELEGRAM_PROXY"):
                     os.environ["TELEGRAM_PROXY"] = str(telegram_cfg["proxy_url"]).strip()
+                # reply_to_mode: off/first/all — controls reply threading in chats
+                if "reply_to_mode" in telegram_cfg and not os.getenv("TELEGRAM_REPLY_TO_MODE"):
+                    os.environ["TELEGRAM_REPLY_TO_MODE"] = str(telegram_cfg["reply_to_mode"]).lower()
                 if "disable_link_previews" in telegram_cfg:
                     plat_data = platforms_data.setdefault(Platform.TELEGRAM.value, {})
                     if not isinstance(plat_data, dict):
